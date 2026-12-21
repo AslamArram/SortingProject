@@ -1,0 +1,11 @@
+# Sorting system experience for Noon
+
+Deck for the Noon warehouse visit, 22 December 2026. 11 slides, by Aslam Arram.
+
+- **Present full screen:** https://aslamarram.github.io/SortingProject/ (works once GitHub Pages is on)
+- **PDF:** [Noon-sorting-deck.pdf](Noon-sorting-deck.pdf)
+- **Claude deck (needs access):** https://claude.ai/artifact/EZNJ2P7qLVVZzM6iMh3MBH
+
+Controls: arrow keys, a clicker, a click or a swipe to move; **F** for full screen; **Home** and **End** for the first and last slide.
+
+`index.html` and the PDF are snapshots. Later edits to the Claude deck do not update them.
