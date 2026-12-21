@@ -120,7 +120,7 @@ section:not(.on) *{animation:none!important}
 :fullscreen #fs{display:none}}
 @media print{#fs{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><body><section id="cover" class="yellow" data-transition="fade">
+#v3{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:#151512}</style><body><section id="cover" class="yellow" data-transition="fade">
 <p class="cover-tag">Noon warehouse visit · 22 December 2026</p>
 <h1>Parcel sorting, from site readiness to handover</h1>
 <p class="cover-meta">Aslam Arram<br>Hands-on experience commissioning and running a parcel sorting system</p>
@@ -184,7 +184,7 @@ section:not(.on) *{animation:none!important}
 <div class="step"><p class="pin">4</p><p class="t"><b>Discharge:</b> 40 bagging + 10 collection chutes</p></div>
 <div class="step"><p class="pin">5</p><p class="t"><b>Exceptions:</b> 1 rejection chute, the rest by hand</p></div>
 <p class="note">Snapshot of the 3D model: a schematic, not to scale.</p>
-<a class="btn3d" href="https://claude.ai/artifact/585eUhELvBZ3Q7tfdLS8Mx" target="_blank" rel="noopener"><span class="chip">3D</span>Open the 3D walkthrough</a>
+<a class="btn3d" href="3d.html"><span class="chip">3D</span>Open the 3D walkthrough</a>
 </div>
 
 </section><section id="sizes">
@@ -335,5 +335,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
 if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(n+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(n-1)}else if(k=='Home')go(0);else if(k=='End')go(S.length-1);else if(k=='f'||k=='F')full()});
 let x=null,sw=0;addEventListener('touchstart',e=>{x=e.touches[0].clientX;sw=0},{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50){sw=1;go(n+(d<0?1:-1))}});
 addEventListener('click',e=>{if(sw){sw=0;return}if(e.target.closest('a,button'))return;go(n+(e.clientX<innerWidth*.25?-1:1))});
+const b3=document.querySelector('.btn3d');
+b3.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const f=document.createElement('iframe');f.id='v3';f.title='Sorter 3D walkthrough';f.src='3d.html';f.onload=()=>f.contentWindow.focus();document.body.append(f)});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='close3d'){const f=document.getElementById('v3');if(f)f.remove();window.focus();b3.blur()}});
 fit();go((parseInt(location.hash.slice(1))||1)-1);
 </script></body></html>

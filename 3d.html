@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorter 3D walkthrough</title>
+<meta name="claude:search" content="A full-window 3D walkthrough of a loop cross belt parcel sorter, in yellow and black. Eleven checkpoints fly the camera from the overview to infeed, the VDS loop and mezzanine, feedlines, weighing units, scan and size units, sorter loop, bagging chutes, collection chutes, rejection and operator positions, with operators shown at their positions, each with a card explaining what that stage does. Arrow keys or buttons move between checkpoints for presenting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151512;--ink:#FBFBF6;--mute:#B3B1A4;--y:#FEEE00;--rej:#e5322d;--line:#3a3820}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(3vw,14px);pointer-events:none}
+.top h1{margin:0;font:700 clamp(18px,2.2vw,26px)/1.1 "Space Grotesk",Inter,sans-serif}
+.top h1 b{background:var(--y);color:#151512;padding:2px 8px;border-radius:6px;margin-right:8px}
+.top .tools{display:flex;gap:8px;pointer-events:auto}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:600 13px/1.2 Inter,sans-serif;background:rgba(21,21,18,.85);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:3px 8px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.lbl.on{background:var(--y);color:#151512;border-color:#151512}
+.lbl.dim{opacity:.35}
+.card{position:fixed;left:max(3vw,14px);bottom:96px;width:min(460px,calc(100vw - 28px));background:rgba(21,21,18,.92);border:1px solid var(--line);border-left:6px solid var(--y);border-radius:14px;padding:18px 20px;backdrop-filter:blur(6px)}
+.card .k{margin:0;font:700 13px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--y)}
+.card h2{margin:6px 0 8px;font:700 clamp(24px,2.8vw,34px)/1.05 "Space Grotesk",Inter,sans-serif}
+.card p.f{margin:0;color:#D6D3C4;font-size:16px}
+.card ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.card li{background:#24231a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.card li b{color:var(--y)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{min-width:44px;min-height:44px;border-radius:50%;padding:0;font:700 15px "Space Grotesk",sans-serif}
+.dot[aria-current="step"]{background:var(--y);color:#151512;border-color:#151512}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#1f1e18;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--y)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--y);color:#151512;border:1px solid #151512;font:700 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.back:hover{background:#fff7a0}
+.back:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media(max-width:560px){.top h1{display:none}}
+button.pri{background:var(--y);color:#151512;border-color:#151512}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hint{position:fixed;right:max(3vw,14px);bottom:100px;font-size:13px;color:var(--mute);text-align:right}
+@media(max-width:700px){.card{bottom:150px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="3D model of a loop cross belt parcel sorter. Use the checkpoint buttons to move between stages."></div>
+<header class="top"><h1><b>3D</b>Sorter walkthrough</h1><div class="tools"><a class="back" id="back" href="./#6">← Back to presentation</a><button id="spin" type="button">Free look</button><button id="fs" type="button">Full screen</button></div></header>
+<section class="card" aria-live="polite"><p class="k" id="ck"></p><h2 id="ct"></h2><p class="f" id="cf"></p><ul id="cn"></ul></section>
+<p class="hint">Arrow keys or a presenter clicker move between checkpoints.<br>Drag to look around.</p>
+<nav class="nav" aria-label="Checkpoints"><button id="prev" type="button">Back</button><div class="dots" id="dots"></div><button id="next" class="pri" type="button">Next</button></nav>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CP=[
+ {g:null,t:"The whole line",f:"A loop cross belt sorter fed from a VDS loop on a 1 m mezzanine. Parcels ride carriers around the loop and drop into the chute for their destination.",n:[["11,000","parcels per hour, reached at UAT"],["2.2 m/s","loop speed"],["51","chutes"],["38","operator positions"]],p:[0,34,40],c:[0,0,-2]},
+ {g:"infeed",t:"Infeed",f:"Operators open bags and load parcels onto the bulk infeed conveyors of 5 infeed lines. Highway conveyors lift the parcels up to the VDS loop.",n:[["5","infeed lines"],["5","operators, one per line"]],p:[-4,15,-32],c:[0,1.5,-12]},
+ {g:"mezz",t:"VDS loop and mezzanine",f:"The VDS loop carries parcels round above the sorter. Operators stand on the 1 m mezzanine beside it, pick parcels off and feed them to the feedlines. Footover bridges cross the sorter for access.",n:[["1 m","mezzanine height"],["250 kg/m²","parcel platform"],["200 kg/m²","bridge"]],p:[-18,11,-19],c:[-1,1.5,-6]},
+ {g:"feed",t:"Feedlines",f:"6 parcel feedlines, 3 outside the loop and 3 inside, plus 1 bag feedline on the left. Each has 4 sections: loading, weighing, IFU and angular merge, and places items onto empty carriers.",n:[["6 + 1","parcel + bag feedlines"],["2","operators each"],["Barcode up","on loading"]],p:[-4,9,7],c:[1,1.6,-4.5]},
+ {g:"weigh",t:"Weighing units",f:"Each feedline has a weighing conveyor between loading and the IFU. It weighs every parcel on the move. Overweight can damage the machine and underweight can miss data capture, so parcels outside the limits are flagged.",n:[["7","weighing conveyors"],["±60 g or 0.5%","accuracy, whichever is higher"],["0.2–20 kg","parcel range"]],p:[-2.5,5,1.5],c:[2,1.7,-3.3]},
+ {g:"scan",t:"Scan and size units",f:"After induction, parcels pass the centering unit, then the ICR + VMS unit, where the ICR 890 camera reads 1D and 2D barcodes and the parcel's size is measured. The positioning unit on the curve confirms where each parcel sits on its carrier.",n:[["ICR 890","12K camera"],["1D / 2D","barcodes, top"],["±10 mm","size accuracy"]],p:[7,5.5,-11],c:[14,1.5,-4]},
+ {g:"loop",t:"Sorter loop",f:"Carriers run around the loop. When a carrier reaches its assigned chute, its cross belt turns and sends the parcel off sideways.",n:[["2.2 m/s","loop speed"],["200–800 mm","parcel length"],["35 kg","bag weight"]],p:[25,7,8],c:[16,1.2,0]},
+ {g:"bag",t:"Direct bagging chutes",f:"Parcels drop straight into bags: 32 chutes inside the loop and 8 outside. Each has a full sensor, tower light and PTL button. Operators swap full bags and put them on the takeaway conveyor, which returns them to the bag feedline.",n:[["40","bagging chutes"],["8","operators"],["PTL","confirm button"]],p:[-7,7,0.2],c:[3,1,3.5]},
+ {g:"col",t:"Collection chutes",f:"Parcels too big for direct bags, over 400 × 400 mm, slide to collection chutes outside the loop, onto pallets and cage bins.",n:[["10","collection chutes"],["10","operators"],["> 400 × 400","mm"]],p:[-2,9,18],c:[-4,0.5,7.5]},
+ {g:"rej",t:"Rejection",f:"Parcels outside the limits, or with no read, go to the rejection chute. An operator takes them out for handling by hand. Non-conveyable items never enter the line.",n:[["1","rejection chute"],["1","operator"]],p:[10,5,12.5],c:[5.8,0.8,7.4]},
+ {g:"ops",t:"Operator positions",f:"Who stands where, as marked on the operator touch point layout.",n:[["5","infeed"],["12","parcel feedlines"],["2","bag feedline"],["8","bagging"],["10","collection"],["1","rejection"]],p:[0,30,30],c:[0,0,-3]}
+];
+const stage=$('stage');
+if(!window.THREE){stage.innerHTML='<p style="padding:90px 20px">The 3D view could not load. Check your connection and reload.</p>'}else{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x151512);S.fog=new THREE.Fog(0x151512,70,150);
+const cam=new THREE.PerspectiveCamera(42,1,0.1,400);cam.position.set(0,34,40);
+const C=new THREE.OrbitControls(cam,R.domElement);C.enableDamping=true;C.target.set(0,0,-2);C.maxPolarAngle=Math.PI*0.48;C.minDistance=3;C.maxDistance=110;
+S.add(new THREE.HemisphereLight(0xffffff,0x40402a,0.72));const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(20,30,10);S.add(sun);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.6,metalness:0.15});
+const mFloor=M(0x24231a),mFrame=M(0x6f6c58),mY=M(0xfeee00),mBagF=M(0x9a9886),mRej=M(0xe5322d),mBag=M(0xd9d6c4),mCol=M(0x8a8770),mBelt=M(0x4a4a3a),mCar=M(0xf2f4fb),mPar=M(0xc8955a),mWeigh=M(0x3b3a30),mDark=M(0x151512),mScreen=M(0x7fd0ff),mUnit=M(0xbfbcab),mDeck=M(0x5c5a49),mRail=M(0xfeee00),mPal=M(0xd99a3a),mVest=M(0xfeee00),mSkin=M(0xc98f62),mLeg=M(0x2b2b2b);
+const G={infeed:[],mezz:[],feed:[],weigh:[],scan:[],bag:[],col:[],rej:[],ops:[]};
+const add=(o,k)=>{S.add(o);if(k)G[k].push(o);return o};
+const box=(w,h,d,m,x,y,z,ry,k)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;return add(o,k)};
+/* a straight beam from point a to point b (centre line), w wide, t thick */
+const beam=(a,b,w,t,m,k)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];const len=Math.hypot(dx,dy,dz);const o=new THREE.Mesh(new THREE.BoxGeometry(len,t,w),m);o.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);o.rotation.order='YZX';o.rotation.y=Math.atan2(-dz,dx);o.rotation.z=Math.atan2(dy,Math.hypot(dx,dz));return add(o,k)};
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(140,100),mFloor);floor.rotation.x=-Math.PI/2;S.add(floor);
+const grid=new THREE.GridHelper(140,70,0x3a3820,0x2a291e);grid.position.y=0.01;S.add(grid);
+/* loop: top straight z=-R (moving +x), right curve, bottom straight z=+R (moving -x), left curve */
+const L=14,Rr=5,per=4*L+2*Math.PI*Rr,H=1.3;
+const at=s=>{s=((s%per)+per)%per;
+ if(s<2*L)return{x:-L+s,z:-Rr,a:0};s-=2*L;
+ if(s<Math.PI*Rr){const t=s/Rr;return{x:L+Rr*Math.sin(t),z:-Rr*Math.cos(t),a:-t}}s-=Math.PI*Rr;
+ if(s<2*L)return{x:L-s,z:Rr,a:Math.PI};s-=2*L;
+ const t=s/Rr;return{x:-L-Rr*Math.sin(t),z:Rr*Math.cos(t),a:Math.PI-t}};
+for(let s=0;s<per;s+=0.5){const p=at(s);box(0.55,0.25,1.6,mFrame,p.x,H-0.35,p.z,p.a);if(Math.round(s*2)%8===0)box(0.15,H-0.4,0.15,mFrame,p.x,(H-0.4)/2,p.z)}
+const cars=[];const N=Math.floor(per/0.62);
+for(let i=0;i<N;i++){const c=box(0.5,0.12,1.4,mCar,0,H-0.16,0);if(Math.random()<0.45){const par=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.28,0.5),mPar);c.add(par);par.position.set(0,0.2,(Math.random()-0.5)*0.4)}cars.push(c)}
+const out=s=>{const p=at(s),q=at(s+0.01);let tx=q.x-p.x,tz=q.z-p.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;let nx=tz,nz=-tx;if(nx*p.x+nz*p.z<0){nx=-nx;nz=-nz}return{p,nx,nz}};
+const s0=2*L+Math.PI*Rr; /* start of bottom straight, x=+L */
+const chute=(s,m,len,side,k,pallet)=>{const o=out(s);const nx=o.nx*side,nz=o.nz*side;const g=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.08,len),m);c.position.set(0,-len*0.28,len/2);c.rotation.x=0.55;g.add(c);const tl=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.5),m);tl.position.set(0.25,0.2,0.4);g.add(tl);if(pallet){const pl=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.18,1.2),mPal);pl.position.set(0,-H+0.09,len+0.6);g.add(pl)}g.position.set(o.p.x+nx*0.9,H-0.2,o.p.z+nz*0.9);g.rotation.y=Math.atan2(nx,nz);return add(g,k)};
+/* bottom straight: 32 bagging inside, 8 bagging + rejection + 10 collection outside */
+for(let i=0;i<32;i++)chute(s0+2+i*0.75,mBag,1.6,-1,'bag');
+for(let i=0;i<8;i++)chute(s0+1.5+i*0.75,mBag,1.6,1,'bag');
+chute(s0+(L-5.8),mRej,2.2,1,'rej');
+const colX=[];for(let i=0;i<10;i++){const x=4.4-i*1.9;colX.push(x);chute(s0+(L-x),mCol,2.4,1,'col',true)}
+/* takeaway (bag line) conveyor inside the loop, back to the bag feedline */
+beam([12,0.8,1.7],[-12,0.8,1.7],0.7,0.2,mBelt,'bag');beam([-12,0.8,1.7],[-13.6,1.5,-2.2],0.7,0.2,mBelt,'bag');
+/* feedlines: merge on the top straight at 35 degrees; side -1 outside the loop, +1 inside */
+const th=0.61,Lf=4.6,yS=1.85,yE=H+0.05;const fstart=[];
+const feedline=(xm,side,bag)=>{const dx=Math.cos(th),dz=-side*Math.sin(th);const sx=xm-Lf*dx,sz=-Rr-dz*Lf;fstart.push([sx,sz,side]);
+ const P=t=>[sx+dx*t,yS+(yE-yS)*t/Lf,sz+dz*t];
+ const secs=[[0,1.2,bag?mBagF:mY,'feed'],[1.2,2.2,mWeigh,'weigh'],[2.2,3.4,bag?mBagF:mY,'feed'],[3.4,Lf,bag?mBagF:mY,'feed']];
+ secs.forEach(([a,b,m,k])=>{const o=beam(P(a+0.03),P(b-0.03),0.72,k==='weigh'?0.3:0.18,m,k);if(k==='weigh'){const d=P((a+b)/2);box(0.06,0.7,0.06,mFrame,d[0]-dz*0.5,d[1]+0.35,d[2]+dx*0.5,0,'weigh');box(0.32,0.22,0.06,mScreen,d[0]-dz*0.5,d[1]+0.75,d[2]+dx*0.5,Math.atan2(-dz,dx),'weigh')}});
+ const e=P(0.6);box(0.1,e[1],0.1,mFrame,e[0],e[1]/2,e[2],0,'feed')};
+[-1.7,2.1,5.8].forEach(x=>feedline(x,-1,false));
+feedline(-9.4,1,true);[0.8,4.6,8.3].forEach(x=>feedline(x,1,false));
+/* VDS loop above the sorter, on posts */
+const vY=2.4,vx0=-9.8,vx1=11.9,vz0=-10.6,vz1=-0.4;
+[[[vx0,vY,vz0],[vx1,vY,vz0]],[[vx1,vY,vz0],[vx1,vY,vz1]],[[vx1,vY,vz1],[vx0,vY,vz1]],[[vx0,vY,vz1],[vx0,vY,vz0]]].forEach(([a,b])=>beam(a,b,0.8,0.22,mY,'mezz'));
+for(const [x,z] of [[vx0,vz0],[vx1,vz0],[vx1,vz1],[vx0,vz1],[1,vz0],[1,vz1],[vx0,-7],[vx1,-7]])box(0.16,vY,0.16,mFrame,x,vY/2,z,0,'mezz');
+/* mezzanine decks at 1 m with handrails and stairs */
+const deck=(x0,x1,z0,z1)=>{const y=1.0,w=x1-x0,d=z1-z0;box(w,0.12,d,mDeck,(x0+x1)/2,y,(z0+z1)/2,0,'mezz');for(const x of[x0,x1])for(const z of[z0,z1])box(0.1,y,0.1,mFrame,x,y/2,z,0,'mezz');box(w,0.06,0.06,mRail,(x0+x1)/2,y+1.0,z0,0,'mezz');box(w,0.06,0.06,mRail,(x0+x1)/2,y+1.0,z1,0,'mezz');for(let i=0;i<5;i++)box(0.9,0.08,0.3,mDeck,x0-0.5,y-0.2*i-0.1,z0+0.4+i*0.3,0,'mezz')};
+deck(-7,4.2,-9.9,-7.0);deck(-4.4,6.2,-2.3,-0.9);deck(-14.6,-12,-2.9,-0.9);
+/* footover bridges over the curves */
+const bridge=(a,b)=>{beam([a[0],2.7,a[1]],[b[0],2.7,b[1]],1.0,0.14,mDeck,'mezz');for(const p of[a,b]){box(0.12,2.7,0.12,mFrame,p[0],1.35,p[1],0,'mezz');beam([p[0],0.1,p[1]+1.4],[p[0],2.6,p[1]+0.2],0.9,0.1,mDeck,'mezz')}};
+bridge([-19.5,3.2],[-13.5,3.2]);bridge([16.2,-1.2],[22,-1.2]);
+/* infeed lines and highway conveyors up to the VDS top side */
+beam([-23,0.8,vz0],[-13,0.8,vz0],0.8,0.2,mBelt,'infeed');beam([-13,0.8,vz0],[vx0,vY,vz0],0.8,0.2,mBelt,'infeed');
+for(const x of[-5,-0.6,3.75]){beam([x,0.8,-17.5],[x,0.8,-12.4],0.8,0.2,mBelt,'infeed');beam([x,0.8,-12.4],[x,vY,vz0-0.4],0.8,0.2,mBelt,'infeed')}
+beam([25,0.8,vz0],[15.5,0.8,vz0],0.8,0.2,mBelt,'infeed');beam([15.5,0.8,vz0],[vx1,vY,vz0],0.8,0.2,mBelt,'infeed');
+/* units on the loop: centering, ICR + VMS, positioning */
+const gantry=(s,tall,col,cam)=>{const p=at(s);const g=new THREE.Group();for(const dz of[-1.1,1.1]){const q=new THREE.Mesh(new THREE.BoxGeometry(0.14,tall,0.14),col);q.position.set(0,tall/2,dz);g.add(q)}const tb=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.22,2.4),col);tb.position.set(0,tall,0);g.add(tb);if(cam){const hd=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.18,0.6),mScreen);hd.position.set(0,tall-0.17,0);g.add(hd);const pl=new THREE.Mesh(new THREE.BoxGeometry(0.02,tall-0.3,2.1),new THREE.MeshStandardMaterial({color:0xfeee00,transparent:true,opacity:0.18}));pl.position.set(0,(tall-0.3)/2+0.1,0);g.add(pl)}g.position.set(p.x,H-0.3,p.z);g.rotation.y=p.a;return add(g,'scan')};
+gantry(L+11,1.2,mUnit,false);gantry(L+14,1.9,mUnit,true);gantry(2*L+Math.PI*Rr/2,1.2,mUnit,false);
+/* operators */
+const op=(x,z,y,face)=>{const g=new THREE.Group();const lg=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.8,8),mLeg);lg.position.y=0.4;g.add(lg);const bd=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.2,0.7,10),mVest);bd.position.y=1.15;g.add(bd);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),mSkin);hd.position.y=1.65;g.add(hd);g.position.set(x,y,z);g.rotation.y=face||0;return add(g,'ops')};
+[[-23.8,vz0],[-5,-18.3],[-0.6,-18.3],[3.75,-18.3],[25.8,vz0]].forEach(([x,z])=>op(x,z,0));
+fstart.forEach(([x,z,side])=>{if(side<0){op(x-0.2,-9.5,1.06);op(x-0.6,z-0.4,1.06)}else if(x<-10){op(x-0.5,z+0.8,1.06);op(x+0.6,z+1.1,1.06)}else{op(x-0.2,-1.15,1.06);op(x-0.6,z+0.4,1.06)}});
+[9,4.5,0,-4.5,-9].forEach(x=>op(x,2.35,0));[12.2,10.4,8.6].forEach(x=>op(x,7.6,0));
+colX.forEach(x=>op(x+0.9,8.9,0));op(6.7,7.9,0);
+/* own materials for highlighted parts */
+const own=new Map();for(const k of ['weigh','scan','infeed','mezz','bag','col','rej','feed','ops'])G[k].forEach(o=>o.traverse(m=>{if(m.isMesh&&!own.has(m)){m.material=m.material.clone();m.material.transparent=true;own.set(m,k)}}));
+const MT={loop:[mCar]};for(const k in G)MT[k]=[];own.forEach((k,m)=>MT[k].push(m.material));
+const LB=[["Infeed lines (5)",{x:-1,z:-17},1.8,"infeed"],["VDS loop + mezzanine",{x:-2,z:vz0},3.5,"mezz"],["Footover bridge",{x:19,z:-1.2},3.6,"mezz"],["Parcel feedlines",{x:2,z:-7.8},2.6,"feed"],["Bag feedline",{x:-12,z:-3},2.6,"feed"],["Weighing units",{x:2.2,z:-3.3},2.6,"weigh"],["ICR + VMS unit",{x:L,z:-Rr},3.6,"scan"],["Centering",{x:L-3,z:-Rr},2.8,"scan"],["Positioning",{x:L+Rr,z:0},2.8,"scan"],["Sorter loop",{x:-L-Rr,z:0},2.4,"loop"],["Bagging chutes (40)",{x:0,z:Rr-2.4},1.9,"bag"],["Takeaway conveyor",{x:-6,z:1.7},1.6,"bag"],["Collection chutes (10)",{x:-4,z:Rr+3.2},1.4,"col"],["Rejection chute",{x:5.8,z:Rr+2.4},1.8,"rej"]].map(([t,p,y,g])=>{const el=document.createElement('div');el.className='lbl';el.textContent=t;stage.appendChild(el);return{el,g,v:new THREE.Vector3(p.x,y,p.z)}});
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+new ResizeObserver(size).observe(stage);size();
+let cur=0,fly=null,free=false;
+const dots=$('dots');CP.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.textContent=i+1;b.title=c.t;b.setAttribute('aria-label',(i+1)+'. '+c.t);b.onclick=()=>go(i);dots.appendChild(b)});
+const go=i=>{cur=Math.max(0,Math.min(CP.length-1,i));const c=CP[cur];
+ $('ck').textContent='Checkpoint '+(cur+1)+' of '+CP.length;$('ct').textContent=c.t;$('cf').textContent=c.f;
+ $('cn').innerHTML=c.n.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('');
+ [...dots.children].forEach((d,j)=>{if(j===cur)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+ $('prev').disabled=cur===0;$('next').textContent=cur===CP.length-1?'Start again':'Next';
+ LB.forEach(l=>{l.el.classList.toggle('on',l.g===c.g);l.el.classList.toggle('dim',!!c.g&&c.g!=='ops'&&l.g!==c.g)});
+ free=false;C.autoRotate=false;$('spin').textContent='Free look';
+ fly={t:0,dur:reduce?0.01:1.6,p0:cam.position.clone(),c0:C.target.clone(),p1:new THREE.Vector3(...c.p),c1:new THREE.Vector3(...c.c)}};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur===CP.length-1?0:cur+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur===CP.length-1?cur:cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==='Home')go(0)});
+$('spin').onclick=()=>{free=!free;C.autoRotate=free&&!reduce;C.autoRotateSpeed=0.8;$('spin').textContent=free?'Stop':'Free look'};
+$('fs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>{$('fs').textContent='Not available'})};
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+R.domElement.addEventListener('pointerdown',()=>{fly=null});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let off=0,last=performance.now(),tm=0;const tmp=new THREE.Vector3();
+const all=['infeed','mezz','feed','weigh','scan','bag','col','rej','ops','loop'];
+const loop=now=>{const dt=Math.min((now-last)/1000,0.05);last=now;tm+=dt;if(!reduce)off+=dt*2.2;
+ cars.forEach((c,i)=>{const p=at(off+i*(per/N));c.position.set(p.x,H-0.16,p.z);c.rotation.y=p.a});
+ if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(fly.t,1));cam.position.lerpVectors(fly.p0,fly.p1,k);C.target.lerpVectors(fly.c0,fly.c1,k);if(fly.t>=1)fly=null}
+ const g=CP[cur].g,pulse=reduce?0.55:0.4+0.3*Math.sin(tm*4);
+ all.forEach(k=>MT[k].forEach(m=>{const on=k===g;m.emissive.setHex(on?0xfeee00:0x000000);m.emissiveIntensity=on?pulse:0;if(k!=='loop')m.opacity=(!g||on||(k==='ops'&&g!=='ops'))?1:0.4}));
+ C.update();R.render(S,cam);
+ const w=stage.clientWidth,h=stage.clientHeight;
+ LB.forEach(l=>{tmp.copy(l.v).project(cam);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05;l.el.style.display=vis?'':'none';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'});
+ requestAnimationFrame(loop)};
+go(0);requestAnimationFrame(loop);
+}
+}
+</script>
+<script>
+if(parent!==window){const close3d=()=>parent.postMessage('close3d',location.origin);
+document.getElementById('back').onclick=e=>{e.preventDefault();close3d()};
+document.getElementById('fs').style.display='none';
+addEventListener('keydown',e=>{if(e.key==='Escape')close3d()})}
+</script>
+</body>
+</html>
