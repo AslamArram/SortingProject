@@ -1,6 +1,6 @@
 # Sorting system experience for Noon
 
-Deck for the Noon warehouse visit, 22 December 2026. 13 slides, by Aslam Arram.
+Deck for the Noon warehouse visit, 22 December 2026. 14 slides, by Aslam Arram.
 
 - **Present full screen:** https://aslamarram.github.io/SortingProject/ (works once GitHub Pages is on)
 - **3D walkthrough:** https://aslamarram.github.io/SortingProject/3d.html (uses three.js, licence in three-LICENSE.txt)
