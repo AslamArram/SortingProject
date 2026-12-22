@@ -25,6 +25,10 @@ p{margin:0}
 .fact .v{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:600;color:var(--light);margin-top:8px}
 .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:64px}
 .stage{background:var(--soft);border-radius:16px;padding:32px 28px;box-sizing:border-box}
+.vids{position:absolute;right:128px;top:150px;display:flex;gap:16px}
+.vid{display:inline-flex;align-items:center;gap:12px;background:var(--y);color:var(--dark);border-radius:999px;padding:12px 24px 12px 14px;font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:700;text-decoration:none}
+.vid::before{content:"";width:34px;height:34px;border-radius:50%;background:var(--dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%23FEEE00'/%3E%3C/svg%3E") center/22px no-repeat}
+.vid:hover{background:#fff7a0}
 .gal{display:grid;grid-template-rows:repeat(2,300px);gap:16px;margin-top:44px}
 .ph{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#24231a;animation:rise 500ms ease-out both;animation-delay:calc(var(--i) * 90ms)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -201,6 +205,7 @@ section:not(.on) *{animation:none!important}
 <section id="build2" class="dark">
 <p class="kicker">The build, step by step</p>
 <h2>From fit-out to go-live</h2>
+<div class="vids"><a class="vid" href="https://youtu.be/VG7bIuJgVrI" target="_blank" rel="noopener">Bosta warehouse video</a><a class="vid" href="https://drive.google.com/file/d/1ZDHQiUjT09NV0JXXnaOJ5ZQuPED0OPzr/view" target="_blank" rel="noopener">Simplex × Bosta film</a></div>
 <div class="gal" style="grid-template-columns:repeat(6,minmax(0,1fr))">
 <figure class="ph" style="grid-column:1;grid-row:1 / span 2;--i:1"><img src="photos/p08.jpg" alt="The finished sorter loop with chutes and tower lights"><figcaption><b>08</b>Sorter ready</figcaption></figure>
 <figure class="ph" style="grid-column:2;grid-row:1;--i:2"><img src="photos/p09.jpg" alt="Offices with lit windows on the mezzanine above red cage bins"><figcaption><b>09</b>Mezzanine offices</figcaption></figure>
