@@ -1,6 +1,6 @@
 # Sorting system experience for Noon
 
-Deck for the Noon warehouse visit, 22 December 2026. 11 slides, by Aslam Arram.
+Deck for the Noon warehouse visit, 22 December 2026. 13 slides, by Aslam Arram.
 
 - **Present full screen:** https://aslamarram.github.io/SortingProject/ (works once GitHub Pages is on)
 - **3D walkthrough:** https://aslamarram.github.io/SortingProject/3d.html (uses three.js, licence in three-LICENSE.txt)
@@ -9,4 +9,4 @@ Deck for the Noon warehouse visit, 22 December 2026. 11 slides, by Aslam Arram.
 
 Controls: arrow keys, a clicker, a click or a swipe to move; **F** for full screen; **Home** and **End** for the first and last slide.
 
-`index.html` and the PDF are snapshots. Later edits to the Claude deck do not update them.
+`index.html` and the PDF are snapshots. The PDF is older: it does not have the build photo slides or the updated team on slide 3. Later edits to the Claude deck do not update them.
